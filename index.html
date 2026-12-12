@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discos — Nico Miranda</title>
+<meta name="claude:search" content="Colección personal de vinilos y CDs sincronizada con Discogs. Se recorre como un carrusel de carátulas en 3D al estilo Cover Flow, o en grilla, con filtros por formato, búsqueda y una ficha por disco con canciones, año, país, sello y edición. Diseño minimalista en blanco y negro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="id">
+    <a class="brand" href="https://nicomiranda.com">Nico Miranda</a>
+    <h1>Discos</h1>
+    <span id="count"></span>
+  </div>
+  <div class="tools">
+    <div class="seg" id="fmt" role="group" aria-label="Formato"></div>
+    <input id="q" type="search" placeholder="Buscar artista, disco o sello" aria-label="Buscar">
+    <select id="sort" aria-label="Ordenar">
+      <option value="artist">Artista A–Z</option>
+      <option value="year">Año</option>
+      <option value="added">Agregados recientes</option>
+    </select>
+    <div class="seg" id="view" role="group" aria-label="Vista">
+      <button type="button" data-v="flow" aria-pressed="true">Carátulas</button>
+      <button type="button" data-v="grid" aria-pressed="false">Grilla</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <p id="loading">Cargando colección…</p>
+  <section id="flow" hidden>
+    <div id="stage" tabindex="0" aria-label="Carátulas. Usa las flechas para recorrer y Enter para abrir."></div>
+    <div class="cap">
+      <p id="n-title"></p>
+      <p id="n-artist"></p>
+      <p id="n-meta"></p>
+    </div>
+    <input id="scrub" type="range" min="0" max="0" value="0" aria-label="Recorrer colección">
+  </section>
+  <section id="gridv" hidden><div id="grid"></div></section>
+  <p id="empty" hidden>No hay discos que coincidan con la búsqueda.</p>
+</main>
+
+<footer>
+  <span id="upd"></span>
+  <a href="https://www.discogs.com/user/nicomiranda/collection">Colección en Discogs</a>
+</footer>
+
+<div id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="d-title">
+  <article class="d-wrap">
+    <button type="button" class="d-close" id="d-close" aria-label="Cerrar">×</button>
+    <div class="d-left">
+      <div class="art d-art" id="d-cover"></div>
+      <div class="d-nav">
+        <button type="button" id="d-prev">← Anterior</button>
+        <button type="button" id="d-next">Siguiente →</button>
+      </div>
+    </div>
+    <div class="d-info">
+      <p class="d-artist" id="d-artist"></p>
+      <h2 id="d-title"></h2>
+      <dl class="meta" id="d-meta"></dl>
+      <div id="d-trackbox">
+        <h3>Canciones <span class="total" id="d-total"></span></h3>
+        <ol class="tracks" id="d-tracks"></ol>
+      </div>
+      <details id="d-notesbox"><summary>Notas de la edición</summary><p id="d-notes"></p></details>
+      <a class="disc" id="d-link" href="#">Ver en Discogs</a>
+    </div>
+  </article>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
