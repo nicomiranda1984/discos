@@ -35,8 +35,10 @@ function apply(keepId) {
   $('#empty').hidden = list.length > 0;
   $('#flow').hidden = view !== 'flow' || !list.length;
   $('#gridv').hidden = view !== 'grid' || !list.length;
+  $('#statsv').hidden = view !== 'stats' || !list.length;
   if (view === 'flow') { measure(); render(); }
-  else grid();
+  else if (view === 'grid') grid();
+  else stats();
   caption();
 }
 
@@ -134,6 +136,67 @@ function grid() {
 $('#grid').addEventListener('click', e => {
   const b = e.target.closest('.gi');
   if (b) open(+b.dataset.i);
+});
+
+/* ---------- Stats ---------- */
+const count = arr => { const m = {}; for (const k of arr) if (k) m[k] = (m[k] || 0) + 1; return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+const durOf = r => (r.tracks || []).filter(t => !t.h).reduce((a, t) => a + toSec(t.dur), 0);
+const num = n => n.toLocaleString('es-CL');
+function bars(rows, opts = {}) {
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  return rows.map(([k, v]) => {
+    const inner = `<span class="bl">${esc(k)}</span><span class="bt"><i style="width:${(v / max * 100).toFixed(1)}%"></i></span><span class="bn">${v}</span>`;
+    return opts.click ? `<button type="button" class="bar" data-q="${esc(k)}">${inner}</button>` : `<div class="bar">${inner}</div>`;
+  }).join('');
+}
+function stats() {
+  const L = list, ft = r => r.formatText || '';
+  const withDur = L.filter(r => durOf(r) > 0);
+  const avg = withDur.length ? withDur.reduce((a, r) => a + durOf(r), 0) / withDur.length : 0;
+  const hours = Math.round(avg * L.length / 3600);
+  const tracks = L.reduce((a, r) => a + (r.tracks || []).filter(t => !t.h).length, 0);
+  const fm = count(L.map(r => r.format));
+  const kpis = [[L.length, 'discos'], ...fm.map(([k, v]) => [v, (FMT_PL[k] || k).toLowerCase()]),
+    [new Set(L.map(r => r.artist)).size, 'artistas'], [num(tracks), 'canciones'], [hours, 'horas de música (aprox.)']];
+  const decades = count(L.map(r => r.year ? Math.floor(r.year / 10) * 10 + 's' : '')).sort((a, b) => a[0].localeCompare(b[0]));
+  const ed = [
+    ['Reediciones', L.filter(r => /Reissue/.test(ft(r))).length],
+    ['Remasterizados', L.filter(r => /Remaster/.test(ft(r))).length],
+    ['180 g', L.filter(r => /180/.test(ft(r))).length],
+    ['Ediciones limitadas', L.filter(r => /Limited/.test(ft(r))).length],
+    ['Vinilos de color', L.filter(r => /\b(Red|Blue|White|Clear|Silver|Turquoise|Green|Yellow|Orange|Pink|Purple|Gold|Marbled|Splatter|Transparent)\b/.test(ft(r))).length],
+    ['Dobles o más', L.filter(r => /^\d+ ×/.test(ft(r))).length],
+    ['Compilados', L.filter(r => /Compilation/.test(ft(r))).length],
+    ['Singles y EPs', L.filter(r => /\b(Single|EP)\b/.test(ft(r))).length]
+  ].filter(x => x[1]);
+  const idx = r => list.indexOf(r);
+  const mini = arr => `<div class="mini">${arr.map(r => `<button type="button" data-i="${idx(r)}"><span class="art">${coverHTML(r)}</span><span class="gt">${esc(r.title)}</span><span class="ga">${esc(r.artist)} · ${esc(r.year || '')}</span></button>`).join('')}</div>`;
+  const dated = L.filter(r => r.year);
+  const oldest = [...dated].sort((a, b) => a.year - b.year).slice(0, 3);
+  const recent = [...L].sort((a, b) => (b.added || '').localeCompare(a.added || '')).slice(0, 3);
+  $('#statsv').innerHTML = `
+    <div class="kpis">${kpis.map(([v, l]) => `<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
+    <div class="sgrid">
+      <div class="sbox"><h3>Artistas con más discos</h3>${bars(count(L.map(r => r.artist)).slice(0, 10), {click: true})}</div>
+      <div class="sbox"><h3>Géneros</h3>${bars(count(L.flatMap(r => r.genres || [])).slice(0, 10))}</div>
+      <div class="sbox"><h3>Estilos</h3>${bars(count(L.flatMap(r => r.styles || [])).slice(0, 12))}</div>
+      <div class="sbox"><h3>País del prensaje</h3>${bars(count(L.map(r => r.country)).slice(0, 10))}</div>
+      <div class="sbox"><h3>Sellos</h3>${bars(count(L.flatMap(r => [...new Set((r.labels || []).map(l => l.name))])).slice(0, 10), {click: true})}</div>
+      <div class="sbox"><h3>Década del prensaje</h3>${bars(decades)}<p class="note">Año de la edición que tienes, no del lanzamiento original.${L.length - dated.length ? ` ${L.length - dated.length} sin año en Discogs.` : ''}</p></div>
+      <div class="sbox"><h3>Ediciones</h3><div class="chips">${ed.map(([k, v]) => `<span class="chip"><b>${v}</b>${esc(k)}</span>`).join('')}</div></div>
+      <div class="sbox"><h3>Prensajes más antiguos</h3>${mini(oldest)}</div>
+      <div class="sbox"><h3>Últimos agregados</h3>${mini(recent)}</div>
+    </div>`;
+}
+$('#statsv').addEventListener('click', e => {
+  const b = e.target.closest('button.bar');
+  if (b) {
+    q = b.dataset.q; $('#q').value = q; view = 'grid';
+    for (const x of $('#view').children) x.setAttribute('aria-pressed', x.dataset.v === 'grid');
+    apply(); scrollTo(0, 0); return;
+  }
+  const m = e.target.closest('.mini button');
+  if (m) open(+m.dataset.i);
 });
 
 /* ---------- Ficha ---------- */
@@ -249,7 +312,7 @@ fetch('data/collection.json', {cache: 'no-cache'})
   .then(data => {
     all = data.items || [];
     $('#loading').hidden = true;
-    try { const v = localStorage.getItem('discos-vista'); if (v === 'grid' || v === 'flow') view = v; } catch {}
+    try { const v = localStorage.getItem('discos-vista'); if (v === 'grid' || v === 'flow' || v === 'stats') view = v; } catch {}
     for (const x of $('#view').children) x.setAttribute('aria-pressed', x.dataset.v === view);
     setFormats();
     if (data.updated) {

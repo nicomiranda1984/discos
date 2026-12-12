@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Discos — Nico Miranda</title>
-<meta name="claude:search" content="Colección personal de vinilos y CDs sincronizada con Discogs. Se recorre como un carrusel de carátulas en 3D al estilo Cover Flow, o en grilla, con filtros por formato, búsqueda y una ficha por disco con canciones, año, país, sello y edición. Diseño minimalista en blanco y negro.">
+<title>The Collection</title>
+<meta name="claude:search" content="Colección personal de vinilos y CDs sincronizada con Discogs. Se recorre como un carrusel de carátulas en 3D al estilo Cover Flow, o en grilla, con filtros por formato, búsqueda y una ficha por disco con canciones, año, país, sello y edición, y una vista de estadísticas con artistas, géneros, países y ediciones. Diseño minimalista en blanco y negro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -13,8 +13,7 @@
 <body>
 <header class="top">
   <div class="id">
-    <a class="brand" href="https://nicomiranda.com">Nico Miranda</a>
-    <h1>Discos</h1>
+    <h1>The Collection</h1>
     <span id="count"></span>
   </div>
   <div class="tools">
@@ -28,6 +27,7 @@
     <div class="seg" id="view" role="group" aria-label="Vista">
       <button type="button" data-v="flow" aria-pressed="true">Carátulas</button>
       <button type="button" data-v="grid" aria-pressed="false">Grilla</button>
+      <button type="button" data-v="stats" aria-pressed="false">Stats</button>
     </div>
   </div>
 </header>
@@ -44,6 +44,7 @@
     <input id="scrub" type="range" min="0" max="0" value="0" aria-label="Recorrer colección">
   </section>
   <section id="gridv" hidden><div id="grid"></div></section>
+  <section id="statsv" hidden></section>
   <p id="empty" hidden>No hay discos que coincidan con la búsqueda.</p>
 </main>
 
